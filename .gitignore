@@ -1,0 +1,52 @@
+# Dependencias
+node_modules/
+
+# Compilados y cachés
+dist/
+dist-ssr/
+build/
+.vite/
+.cache/
+
+# Variables de entorno y secretos (NUNCA subir a GitHub)
+.env
+.env.*
+!.env.example
+*.local
+
+# Credenciales Firebase / Cloud / Certificados
+*firebase-adminsdk*.json
+serviceAccountKey.json
+google-credentials.json
+*.pem
+*.key
+*.p12
+.runtimeconfig.json
+
+# Firebase CLI / Emuladores / Logs
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+pubsub-debug.log*
+database-debug.log*
+
+# Logs generales
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editores y Sistema Operativo
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
