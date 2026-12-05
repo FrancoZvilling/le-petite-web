@@ -71,4 +71,7 @@
 - [x] **Sincronización en tiempo real con Firestore (`onSnapshot`) y estados vacíos vintage**:
   - `catalogService.js` y `CatalogContext.jsx` migrados a suscripciones en tiempo real (`onSnapshot`) para `products`, `categories` y `store_public_config`, eliminando el fallback temporal a `mockCatalog` para que el inicio refleje al instante altas, ediciones y bajas hechas en `/admin`.
   - Creado `EmptyCatalogNotice.jsx` con la estética vintage de la tienda y aplicado en `EssentialsGrid.jsx`, `FeaturedSlider.jsx`, `CategoriesGrid.jsx`, el buscador de `Header.jsx` y `ProductPage.jsx` (incluyendo estado de carga y ocultado de combo/relacionados si no hay suficientes productos).
+- [x] **Soporte completo para hosting principal en Vercel (`anette-mapetite.vercel.app`)**:
+  - Creado `frontend/vercel.json` con rewrite SPA (`/(.*) -> /index.html`) para evitar `404` al recargar rutas como `/admin` o `/producto/:slug`.
+  - Habilitado `https://anette-mapetite.vercel.app` (y previews `anette-mapetite-*.vercel.app`) en el CORS de las Cloud Functions (`aiAssistantChat`, `quoteShipping`, `validateCoupon`, `bulkUpdatePrices`, `createOrderAndPayment`) y actualizado `FRONTEND_URL` en `backend/functions/.env`.
 - [ ] Pendiente cuando el usuario tenga los datos: cargar credenciales de Mercado Pago (`MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`) + Alias/CBU y desplegar las 2 funciones de pago (`createOrderAndPayment`, `mercadoPagoWebhook`).

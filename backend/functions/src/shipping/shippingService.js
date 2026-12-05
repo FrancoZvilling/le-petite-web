@@ -120,6 +120,8 @@ export const quoteShipping = onCall(
     region: 'southamerica-east1',
     invoker: 'public',
     cors: [
+      'https://anette-mapetite.vercel.app',
+      /^https:\/\/anette-mapetite-[a-z0-9-]+\.vercel\.app$/,
       'https://anette-ma-petite.web.app',
       'https://anette-ma-petite.firebaseapp.com',
       'http://localhost:5173',
