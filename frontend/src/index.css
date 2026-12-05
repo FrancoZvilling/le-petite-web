@@ -1,1 +1,25 @@
 @import "tailwindcss";
+@import "./styles/theme.css";
+
+/* Exposición de la paleta Anette ma petite como tokens nativos de Tailwind CSS v4 */
+@theme {
+  --color-lila: #B79AB3;
+  --color-lila-soft: #EFE6EE;
+  --color-lila-deep: #8E6F8A;
+  --color-ocre: #E6984C;
+  --color-crema: #F9F3ED;
+  --color-salvia: #A1AB88;
+  --color-salvia-soft: #E8ECDF;
+  --color-salvia-deep: #727D5C;
+  --color-fondo: #F1F0F4;
+  --color-terra: #C48A6D;
+  --color-terra-soft: #F4E6DD;
+  --color-bg: #FFFCF9;
+  --color-ink: #5B4636;
+  --color-ink-soft: #917B6A;
+  --color-line: #E8DCCF;
+  --color-brown: #8B6B52;
+  --color-rosa: #EFD3C6;
+  --color-amarillo: #F4DFB0;
+  --font-sans: "Neue Montreal", "NeueMontreal", "Plus Jakarta Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}

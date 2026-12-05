@@ -1,0 +1,104 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Funciones auxiliares de seguridad ---
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // El acceso al panel /admin depende exclusivamente de un Custom Claim firmado por Firebase Auth
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 5
+        && val.size() <= 160
+        && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // --- Catálogo y configuración pública (lectura controlada, escritura exclusiva Admin) ---
+    match /categories/{categoryId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /store_public_config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if resource.data.approved == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // --- Captura controlada (solo creación validada desde cliente; lectura/gestión solo Admin) ---
+    match /newsletter_subscribers/{subId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'email', 'acceptedPrivacy', 'source', 'createdAt'
+        ])
+        && isValidEmail(request.resource.data.email)
+        && request.resource.data.acceptedPrivacy == true
+        && request.resource.data.source in ['home', 'popup']
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /stock_alerts/{alertId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'productId', 'variantSize', 'variantColor', 'email', 'notified', 'createdAt'
+        ])
+        && request.resource.data.productId is string
+        && request.resource.data.productId.size() > 0
+        && request.resource.data.variantSize is string
+        && request.resource.data.variantColor is string
+        && isValidEmail(request.resource.data.email)
+        && request.resource.data.notified == false
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // --- Colecciones estrictamente privadas (nunca accesibles al público) ---
+    // Base privada para el asistente IA (solo Admin SDK en Cloud Functions y panel Admin)
+    match /ai_knowledge/{document=**} {
+      allow read, write: if isAdmin();
+    }
+
+    // Órdenes, clientes, tarifas internas, cupones y métricas: manipulados por Backend / Admin
+    match /orders/{orderId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /shipping_rates/{rateId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /coupons/{couponId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /metrics_daily/{dateId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Auditoría inmutable desde cliente: solo lectura para Admin, escritura exclusiva del Backend Admin SDK
+    match /admin_audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Denegación explícita por defecto para cualquier otra ruta
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

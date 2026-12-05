@@ -1,0 +1,45 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    function isValidPublicImage() {
+      return request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(webp|jpeg|png|avif)');
+    }
+
+    // Imágenes públicas del catálogo (solo administradores pueden subir o eliminar)
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidPublicImage();
+      allow delete: if isAdmin();
+    }
+
+    match /categories/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidPublicImage();
+      allow delete: if isAdmin();
+    }
+
+    match /banners/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidPublicImage();
+      allow delete: if isAdmin();
+    }
+
+    // Comprobantes y archivos privados: inaccesibles públicamente
+    match /private/{allPaths=**} {
+      allow read, write: if isAdmin();
+    }
+
+    // Bloqueo por defecto
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
